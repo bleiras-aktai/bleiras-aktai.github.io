@@ -1,0 +1,27 @@
+name: Atnaujinti APK
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+  repository_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parsisiusti naujausia APK
+        run: |
+          set -e
+          BASE=https://github.com/rixostudio/sd-aktas-releases/releases/latest/download
+          curl -fsSL -o Bleiras-Aktai.apk "$BASE/SD-Aktas.apk"
+          curl -fsSL -o version.json "$BASE/version.json"
+          curl -fsSL -o index.html https://raw.githubusercontent.com/rixostudio/sd-aktas-releases/main/index.html || true
+          touch .nojekyll
+          git config user.name "Bleiras Aktai"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -m "Versija $(cat version.json)"
+          git push
